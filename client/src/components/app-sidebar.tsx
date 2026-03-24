@@ -72,7 +72,7 @@ export function AppSidebar() {
     <Sidebar data-testid="sidebar">
       <SidebarHeader className="px-5 py-5">
         <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
-          <span className="text-primary font-serif text-lg tracking-tight">
+          <span className="text-primary font-semibold text-lg tracking-tight">
             BrassRef
           </span>
         </Link>

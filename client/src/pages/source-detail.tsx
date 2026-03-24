@@ -39,7 +39,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Trash2, X, ExternalLink } from "lucide-react";
+import { ArrowLeft, Trash2, X, ExternalLink, Upload, FileText, Download } from "lucide-react";
+import { useRef } from "react";
 
 const LINEAGE_OPTIONS = [
   "Arnold Jacobs / Song and Wind",
@@ -124,6 +125,8 @@ export default function SourceDetail() {
   const [categoryInput, setCategoryInput] = useState("");
   const [dissertationTags, setDissertationTags] = useState<string[]>([]);
   const [dissertationInput, setDissertationInput] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: source, isLoading } = useQuery<Source>({
     queryKey: ["/api/sources", id],
@@ -224,7 +227,7 @@ export default function SourceDetail() {
   if (!source) {
     return (
       <div className="px-8 py-8 max-w-2xl mx-auto text-center py-20">
-        <h2 className="font-serif text-base mb-1">Source not found</h2>
+        <h2 className="font-semibold text-base mb-1">Source not found</h2>
         <p className="text-sm text-muted-foreground mb-4">This source may have been deleted.</p>
         <Link href="/"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button></Link>
       </div>
@@ -247,7 +250,7 @@ export default function SourceDetail() {
             </Button>
           </Link>
           <div className="flex-1 min-w-0">
-            <h1 className="font-serif text-xl tracking-tight leading-snug" data-testid="text-source-title">
+            <h1 className="font-semibold text-xl tracking-tight leading-snug" data-testid="text-source-title">
               {source.title}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -358,6 +361,83 @@ export default function SourceDetail() {
             </>
           )}
         </dl>
+
+        {/* File attachment section */}
+        <div className="mt-8 pt-6 border-t border-border/60">
+          <h2 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mb-3">Attached File</h2>
+          {source.fileName ? (
+            <div className="flex items-center gap-3 p-3 rounded-md bg-muted/50">
+              <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate" data-testid="text-file-name">{source.fileName}</p>
+              </div>
+              <a
+                href={`/api/sources/${source.id}/file`}
+                download
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                data-testid="link-download-file"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive text-xs h-7"
+                onClick={async () => {
+                  await apiRequest("DELETE", `/api/sources/${source.id}/file`);
+                  queryClient.invalidateQueries({ queryKey: ["/api/sources", id] });
+                  toast({ title: "File removed" });
+                }}
+                data-testid="button-remove-file"
+              >
+                Remove
+              </Button>
+            </div>
+          ) : (
+            <div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept=".pdf,.epub,.doc,.docx,.txt,.rtf,.odt"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setIsUploading(true);
+                  try {
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    const res = await fetch(`/api/sources/${source.id}/upload`, {
+                      method: "POST",
+                      body: formData,
+                    });
+                    if (!res.ok) throw new Error("Upload failed");
+                    queryClient.invalidateQueries({ queryKey: ["/api/sources", id] });
+                    toast({ title: "File uploaded" });
+                  } catch (err: any) {
+                    toast({ title: "Error", description: err.message, variant: "destructive" });
+                  } finally {
+                    setIsUploading(false);
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                  }
+                }}
+                data-testid="input-file-upload"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                data-testid="button-upload-file"
+              >
+                <Upload className="h-3.5 w-3.5 mr-1.5" />
+                {isUploading ? "Uploading…" : "Upload PDF or Document"}
+              </Button>
+              <p className="text-xs text-muted-foreground mt-1.5">PDF, EPUB, DOC, DOCX, TXT, RTF, or ODT — up to 50 MB</p>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -369,7 +449,7 @@ export default function SourceDetail() {
         <Button variant="ghost" size="icon" onClick={() => setIsEditing(false)} data-testid="button-cancel-edit">
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <h1 className="font-serif text-xl tracking-tight" data-testid="text-page-title">Edit Source</h1>
+        <h1 className="font-semibold text-xl tracking-tight" data-testid="text-page-title">Edit Source</h1>
       </div>
 
       <Form {...form}>

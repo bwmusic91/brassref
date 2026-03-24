@@ -22,6 +22,8 @@ export const sources = sqliteTable("sources", {
   dissertationTags: text("dissertation_tags").default("[]"),
   categories: text("categories").default("[]"),
   notes: text("notes"),
+  fileName: text("file_name"),
+  filePath: text("file_path"),
 });
 
 export const insertSourceSchema = createInsertSchema(sources).omit({ id: true });

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Search, BookOpen, X } from "lucide-react";
+import { Plus, Search, BookOpen, X, FileText } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 const STATUS_OPTIONS = [
@@ -63,7 +63,8 @@ function SourceRow({ source }: { source: Source }) {
       >
         {/* Title + metadata */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif text-[15px] leading-snug text-foreground group-hover:text-primary transition-colors truncate">
+          <h3 className="font-medium text-[15px] leading-snug text-foreground group-hover:text-primary transition-colors truncate flex items-center gap-1.5">
+            {source.fileName && <FileText className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
             {source.title}
           </h3>
           <p className="text-[13px] text-muted-foreground mt-0.5 truncate">
@@ -165,7 +166,7 @@ export default function SourcesList() {
       {/* Header */}
       <div className="flex items-end justify-between mb-8">
         <div>
-          <h1 className="font-serif text-xl tracking-tight" data-testid="text-page-title">
+          <h1 className="font-semibold text-xl tracking-tight" data-testid="text-page-title">
             Sources
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -248,7 +249,7 @@ export default function SourcesList() {
       ) : (
         <div className="flex flex-col items-center justify-center py-20 text-center" data-testid="empty-state">
           <BookOpen className="h-8 w-8 text-muted-foreground/30 mb-4" />
-          <h2 className="font-serif text-base mb-1">
+          <h2 className="font-semibold text-base mb-1">
             {hasFilters ? "No matching sources" : "No sources yet"}
           </h2>
           <p className="text-sm text-muted-foreground mb-5 max-w-sm">

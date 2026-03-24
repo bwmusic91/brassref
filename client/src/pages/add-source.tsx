@@ -161,7 +161,7 @@ export default function AddSource() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
-        <h1 className="font-serif text-xl tracking-tight" data-testid="text-page-title">
+        <h1 className="font-semibold text-xl tracking-tight" data-testid="text-page-title">
           Add Source
         </h1>
       </div>
