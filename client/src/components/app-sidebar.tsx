@@ -4,6 +4,7 @@ import {
   BookOpen,
   Plus,
   ChevronDown,
+  Music2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -95,6 +96,14 @@ export function AppSidebar() {
                   <Link href="/sources/new" data-testid="link-add-source">
                     <Plus className="h-4 w-4" />
                     <span>Add Source</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={location === "/tuner"}>
+                  <Link href="/tuner" data-testid="link-tuner">
+                    <Music2 className="h-4 w-4" />
+                    <span>Tuner</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

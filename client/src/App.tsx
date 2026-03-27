@@ -12,6 +12,7 @@ import NotFound from "@/pages/not-found";
 import SourcesList from "@/pages/sources-list";
 import AddSource from "@/pages/add-source";
 import SourceDetail from "@/pages/source-detail";
+import Tuner from "@/pages/tuner";
 
 function AppLayout() {
   return (
@@ -28,6 +29,7 @@ function AppLayout() {
             <Route path="/" component={SourcesList} />
             <Route path="/sources/new" component={AddSource} />
             <Route path="/sources/:id" component={SourceDetail} />
+            <Route path="/tuner" component={Tuner} />
             <Route component={NotFound} />
           </Switch>
         </main>
